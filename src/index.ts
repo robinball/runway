@@ -20,15 +20,17 @@ app.use(express.json());
 // Routes
 app.use('/', router);
 
-// Error handling middleware
-app.use((err: unknown, _req: express.Request, res: express.Response) => {
-  if (err instanceof Error) {
-    logger.error({ error: err.message, stack: err.stack }, 'Unhandled error');
-  } else {
-    logger.error({ error: err }, 'Unhandled error (non-Error)');
+// Error handling middleware (4 params required for Express to recognize as error handler)
+app.use(
+  (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    if (err instanceof Error) {
+      logger.error({ error: err.message, stack: err.stack }, 'Unhandled error');
+    } else {
+      logger.error({ error: err }, 'Unhandled error (non-Error)');
+    }
+    res.status(500).json({ error: 'Internal server error' });
   }
-  res.status(500).json({ error: 'Internal server error' });
-});
+);
 
 // Start server
 const port = config.port;
